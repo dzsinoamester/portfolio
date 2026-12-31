@@ -1063,7 +1063,7 @@ function login(){
   const email=i.value.trim().toLowerCase();
   if(await api.login(email)){await list();return}
   s.textContent=T('Elküldtem a belépési linket. Nézd meg a postafiókodat, és kattints a linkre.','Sent a sign-in link. Check your inbox and click the link.');
- }catch(x){fail(x)}sub.disabled=false};
+ }catch(x){console.error(x);s.textContent=T('Nem sikerült: ','Failed: ')+(x.message||x)}sub.disabled=false};
  box.className='login';box.replaceChildren(el('div',{className:'b signin'},btn('✕',()=>d.close(),'x'),
   el('img',{src:document.querySelector('.brand img').src,alt:''}),el('h2',{textContent:T('Üdv a postában','Welcome to your inbox')}),
   el('p',{className:'lead_',textContent:live?T('Írd be az e-mail címed, és küldök egy belépési linket. Jelszó nem kell.','Enter your email and get a sign-in link. No password needed.'):T('Írd be az e-mail címed a belépéshez. Jelszó nem kell.','Enter your email to sign in. No password needed.')}),f,s,note()));
@@ -1297,7 +1297,7 @@ async function drawM(){
  const body=el('div',{className:'mb'}),err=el('p',{className:'merr',role:'alert'});mNote=err;
  if(!me){
   const i=el('input',{type:'email',required:true,placeholder:'te@pelda.hu',autocomplete:'email',ariaLabel:T('E-mail cím','Email address')}),s=el('p',{role:'status'}),b=el('button',{type:'submit',className:'go',textContent:live?T('Belépési link küldése','Send sign-in link'):T('Belépés','Sign in')});
-  const f=el('form',{className:'mlogin',onsubmit:async e=>{e.preventDefault();b.disabled=true;try{if(await api.login(i.value.trim().toLowerCase())){await init();mM=await api.load();await drawM();return}s.textContent=T('Elküldtem a linket. Nézd meg a postafiókodat.','Sent the link. Check your inbox.')}catch(x){mErr(x)}b.disabled=false}},el('p',{textContent:live?T('Írd be az e-mail címed, és küldök egy belépési linket. Jelszó nem kell.','Enter your email and get a sign-in link. No password needed.'):T('Írd be az e-mail címed a belépéshez. Jelszó nem kell.','Enter your email to sign in. No password needed.')}),i,b,s);
+  const f=el('form',{className:'mlogin',onsubmit:async e=>{e.preventDefault();b.disabled=true;try{if(await api.login(i.value.trim().toLowerCase())){await init();mM=await api.load();await drawM();return}s.textContent=T('Elküldtem a linket. Nézd meg a postafiókodat.','Sent the link. Check your inbox.')}catch(x){console.error(x);s.textContent=T('Nem sikerült: ','Failed: ')+(x.message||x)}b.disabled=false}},el('p',{textContent:live?T('Írd be az e-mail címed, és küldök egy belépési linket. Jelszó nem kell.','Enter your email and get a sign-in link. No password needed.'):T('Írd be az e-mail címed a belépéshez. Jelszó nem kell.','Enter your email to sign in. No password needed.')}),i,b,s);
   body.append(f);
  }else{
   const t=new Map();mM.forEach(m=>t.set(key(m),[...(t.get(key(m))||[]),m]));

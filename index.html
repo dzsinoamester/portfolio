@@ -955,6 +955,52 @@ new MutationObserver(paintTools).observe(R,{attributeFilter:['lang']});paintTool
 #pm .msg .files_ a{display:block}
 #pm .msg .files_ img{display:block;max-width:200px;max-height:200px;border-radius:12px;object-fit:cover}
 #pm .msg .txt{display:block;white-space:pre-wrap;margin:0}
+#mcFab{position:fixed;right:18px;bottom:18px;z-index:60;width:56px;height:56px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--blue);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px #0005}
+#mc{position:fixed;right:18px;bottom:86px;z-index:60;width:min(360px,calc(100vw - 24px));height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;border-radius:26px;border:1px solid var(--line);background:rgba(var(--tint),.94);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 30px 80px #0007,inset 0 1px 0 #ffffff40;color:var(--ink);overflow:hidden}
+#mc[hidden]{display:none}
+#mc button,#mc input,#mc textarea{font:inherit;color:inherit}
+#mc .mh{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+#mc .mh img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+#mc .mh div{flex:1;min-width:0}
+#mc .mh b{display:block;font-size:16px}#mc .mh small{display:block;font-size:12px;opacity:.65}
+#mc .mh button{width:36px;height:36px;border-radius:50%;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;flex:none}
+#mc .mb{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#mc .mlog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:12px;overscroll-behavior:contain}
+#mc .mbub{align-self:flex-start;max-width:82%;padding:9px 13px;border-radius:18px;background:rgb(var(--tint));box-shadow:0 1px 0 #00000012;white-space:pre-wrap;overflow-wrap:anywhere}
+#mc .mbub.mine{align-self:flex-end;background:var(--blue);color:#fff}
+#mc .mbub .files_{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+#mc .mbub .files_ a{display:block}
+#mc .mbub .files_ img{display:block;max-width:190px;max-height:190px;border-radius:12px;object-fit:cover}
+#mc .mbub .txt{display:block}
+#mc .mhead_{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
+#mc .mhead_ button{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;flex:none}
+#mc .mhead_ b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mc .mhead_ small{font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+#mc .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:0 10px 10px;padding:6px;border:1px solid var(--line);border-radius:24px;background:rgba(var(--tint),.8);flex:none}
+#mc .bar textarea{flex:1;min-width:0;resize:none;field-sizing:content;max-height:100px;border:0;background:none;padding:9px 10px;border-radius:18px}
+#mc .bar button{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#7878802e;cursor:pointer;flex:none}
+#mc .bar button.go{background:var(--blue);color:#fff}
+#mc .bar .att_{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;padding:4px 6px 0}
+#mc .bar .att_[hidden]{display:none}
+#mc .bar .chip_{position:relative;display:block;border-radius:10px;overflow:hidden}
+#mc .bar .chip_ img{display:block;width:50px;height:50px;object-fit:cover}
+#mc .bar .chip_ span{display:block;padding:8px 10px;font-size:12px}
+#mc .bar .chip_ .x_{position:absolute;top:2px;right:2px;width:18px!important;height:18px!important;font-size:10px;line-height:1;background:#000a;color:#fff;border-radius:50%!important}
+#mc .mlist{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+#mc .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:10px 12px;border:0;border-radius:16px;background:none;cursor:pointer}
+#mc .mrow:hover{background:#7878801f}
+#mc .mrow b{font-size:14px}#mc .mrow small{font-size:12px;opacity:.65}
+#mc .mrow span{grid-column:1/-1;font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mc .mempty{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px}
+#mc .mtop{padding:10px 12px 0;display:flex;justify-content:flex-end}
+#mc .mnewf{display:grid;gap:10px;padding:14px;overflow:auto}
+#mc .mnewf input,#mc .mnewf textarea,#mc .mlogin input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(var(--tint),.7)}
+#mc .mlogin{display:grid;gap:10px;padding:18px;margin:auto;width:100%}
+#mc .mlogin p{font-size:14px;opacity:.75;margin:0}
+#mc button.go{padding:10px 16px;border:0;border-radius:99px;background:var(--blue);color:#fff;cursor:pointer}
+#mc .merr{padding:0 14px 8px;font-size:13px;color:#ff453a;margin:0}
+#mc .merr:empty{display:none}
+@media(max-width:860px){#mcFab{bottom:84px}#mc{bottom:148px}}
 </style>
 <dialog id="posta" aria-label="Ügyfélposta"><div id="pm"></div></dialog>
 <script>
@@ -985,7 +1031,7 @@ const api=live?{
  async put(t,r){const{error}=await db.from(t).upsert(r);if(error)throw error},
  async del(a){const f=a[0];for(const t of ['messages','reads','progress','owner_notes']){const{error}=await db.from(t).delete().eq('client_id',f.client_id).eq('thread',f.thread);if(error)throw error}},
  async restore(rows,extra){if(rows.length){const{error}=await db.from('messages').insert(rows.map(m=>({client_id:m.client_id,client_email:m.client_email,thread:m.thread,subject:m.subject,body:m.body,from_owner:m.from_owner,...(m.files?.length?{files:m.files}:{}),created_at:m.created_at})));if(error)throw error}for(const t of ['reads','progress','owner_notes'])if(extra[t]?.length){const{error}=await db.from(t).upsert(extra[t]);if(error)throw error}},
- watch(cb){if(this.on)return;this.on=db.channel('posta').on('postgres_changes',{event:'*',schema:'public'},cb).subscribe()},
+ watch(cb){this.cbs??=[];if(!this.cbs.includes(cb))this.cbs.push(cb);if(!this.on)this.on=db.channel('posta').on('postgres_changes',{event:'*',schema:'public'},()=>this.cbs.forEach(f=>f())).subscribe()},
  typing(k,cb){const c=db.channel('typing:'+k).on('broadcast',{event:'t'},cb).subscribe();return{send:()=>c.send({type:'broadcast',event:'t'}),close:()=>db.removeChannel(c)}}
 }:{
  async init(){me=get('posta-me',null)},
@@ -997,7 +1043,7 @@ const api=live?{
  async put(t,r){const same=x=>x.client_id===r.client_id&&x.thread===r.thread&&x.by_owner===r.by_owner;put('posta-x-'+t,[...get('posta-x-'+t,[]).filter(x=>!same(x)),r])},
  async del(a){const f=a[0],same=x=>x.client_id===f.client_id&&x.thread===f.thread;put('posta-demo',get('posta-demo',[]).filter(m=>!same(m)));for(const t of ['reads','progress','owner_notes'])put('posta-x-'+t,get('posta-x-'+t,[]).filter(x=>!same(x)))},
  async restore(rows,extra){put('posta-demo',[...get('posta-demo',[]),...rows]);for(const t of ['reads','progress','owner_notes'])put('posta-x-'+t,[...get('posta-x-'+t,[]).filter(x=>!extra[t]?.some(y=>y.client_id===x.client_id&&y.thread===x.thread&&y.by_owner===x.by_owner)),...extra[t]??[]])},
- watch(cb){this.cb??=(addEventListener('storage',e=>{if(/^posta-(demo|x-)/.test(e.key))cb()}),cb)},
+ watch(cb){if(!this.cbs){this.cbs=[];addEventListener('storage',e=>{if(/^posta-(demo|x-)/.test(e.key))this.cbs.forEach(f=>f())})}if(!this.cbs.includes(cb))this.cbs.push(cb)},
  typing(k,cb){const c=new BroadcastChannel('posta-typing');c.onmessage=e=>{if(e.data===k)cb()};return{send:()=>c.postMessage(k),close:()=>c.close()}}
 };
 let ready;const init=()=>ready??=api.init().catch(e=>{ready=null;throw e});
@@ -1233,6 +1279,63 @@ function openNotes(a){
 d.addEventListener('close',()=>{closeNotes();document.getElementById('pmToast')?.remove()});
 async function show(){d.showModal();box.className='';box.replaceChildren();try{await init();me?await list():login()}catch(e){fail(e)}}
 
+/* Kis chat ablak (jobb alsó sarok) */
+let mOpen=false,mSel=null,mCompose=false,mAtt=[],mUp=false,mNote=null,mM=[];
+const mBox=el('div',{id:'mc',hidden:true,role:'dialog',ariaLabel:T('Chat','Chat')}),mFab=btn('💬',()=>{mOpen?closeM():openM().catch(mErr)},'mcFab');
+function mErr(e){console.error(e);if(mNote)mNote.textContent=T('Nem sikerült. Próbáld újra.','Something went wrong. Try again.')}
+function closeM(){mOpen=false;mBox.hidden=true;mFab.textContent='💬';mFab.ariaLabel=T('Chat','Chat')}
+let mmt;const mLater=()=>{clearTimeout(mmt);mmt=setTimeout(()=>{if(!mOpen)return;const f=document.activeElement;if(f&&mBox.contains(f)&&f.matches('textarea,input'))return;drawM().catch(mErr)},300)};
+async function openM(){mOpen=true;mBox.hidden=false;mFab.textContent='✕';mFab.ariaLabel=T('Bezárás','Close');await init();if(live){try{me=(await (await SB.client()).auth.getSession()).data.session?.user??null}catch(e){}}mM=me?await api.load():[];api.watch(mLater);await drawM()}
+const mTxt=m=>{const o=un(m.body);return o?(o.k==='ans'?o.text:(preview(m.body)||'')):m.body};
+const mBub=(m)=>{const fs=(m.files||[]).filter(f=>f&&f.url),tx=mTxt(m),c=el('div',{className:'mbub'+(me_(m)?' mine':'')});
+ if(fs.length)c.append(el('div',{className:'files_'},...fs.map(f=>el('a',{href:f.url,target:'_blank',rel:'noopener'},el('img',{src:f.url,alt:T('Csatolt kép','Attached image'),loading:'lazy'})))));
+ if(tx)c.append(el('span',{className:'txt',textContent:tx}));return c};
+async function drawM(){
+ if(live){try{me=(await (await SB.client()).auth.getSession()).data.session?.user??null}catch(e){}}
+ if(me)mM=await api.load();
+ const head=el('div',{className:'mh'},el('img',{src:document.querySelector('.brand img')?.src||'',alt:''}),el('div',{},el('b',{textContent:'Kalla Dzsínó'}),el('small',{textContent:T('Most aktív','Active now')})),icon('M5 12h14',T('Bezárás','Close'),closeM));
+ const body=el('div',{className:'mb'}),err=el('p',{className:'merr',role:'alert'});mNote=err;
+ if(!me){
+  const i=el('input',{type:'email',required:true,placeholder:'te@pelda.hu',autocomplete:'email',ariaLabel:T('E-mail cím','Email address')}),s=el('p',{role:'status'}),b=el('button',{type:'submit',className:'go',textContent:live?T('Belépési link küldése','Send sign-in link'):T('Belépés','Sign in')});
+  const f=el('form',{className:'mlogin',onsubmit:async e=>{e.preventDefault();b.disabled=true;try{if(await api.login(i.value.trim().toLowerCase())){await init();mM=await api.load();await drawM();return}s.textContent=T('Elküldtem a linket. Nézd meg a postafiókodat.','Sent the link. Check your inbox.')}catch(x){mErr(x)}b.disabled=false}},el('p',{textContent:live?T('Írd be az e-mail címed, és küldök egy belépési linket. Jelszó nem kell.','Enter your email and get a sign-in link. No password needed.'):T('Írd be az e-mail címed a belépéshez. Jelszó nem kell.','Enter your email to sign in. No password needed.')}),i,b,s);
+  body.append(f);
+ }else{
+  const t=new Map();mM.forEach(m=>t.set(key(m),[...(t.get(key(m))||[]),m]));
+  const all=[...t.entries()].sort((a,b)=>b[1].at(-1).created_at.localeCompare(a[1].at(-1).created_at));
+  const a=mSel&&t.get(mSel);if(mSel&&!a)mSel=null;
+  if(!a&&mCompose&&!owner()){
+   const s=el('input',{required:true,maxLength:100,placeholder:T('Tárgy','Subject'),ariaLabel:T('Tárgy','Subject')}),tx=el('textarea',{required:true,rows:4,maxLength:2000,placeholder:T('Írd le, miben segíthetek…','Tell me how I can help…'),ariaLabel:T('Üzenet','Message')}),e2=el('p',{className:'merr',role:'alert'}),b=el('button',{type:'submit',className:'go',textContent:T('Küldés','Send')});
+   body.append(el('form',{className:'mnewf',onsubmit:async e=>{e.preventDefault();b.disabled=true;try{const thread=crypto.randomUUID();await api.send({client_id:me.id,client_email:me.email,thread,subject:s.value.trim(),body:tx.value.trim(),from_owner:false});mCompose=false;mSel=key({client_id:me.id,thread});await drawM();mBox.querySelector('.bar textarea')?.focus()}catch(x){e2.textContent=T('Nem sikerült. Próbáld újra.','Something went wrong. Try again.');b.disabled=false}}},el('b',{textContent:T('Új üzenet','New message')}),s,tx,b,e2,btn(T('Mégse','Cancel'),()=>{mCompose=false;drawM().catch(mErr)})));
+  }else if(!a){
+   if(!all.length)body.append(el('div',{className:'mempty'},el('p',{textContent:T('Szia! Miben segíthetek?','Hi! How can I help?')}),owner()?'':btn(T('Új üzenet','New message'),()=>{mCompose=true;drawM().catch(mErr)},'go')));
+   else{if(!owner())body.append(el('div',{className:'mtop'},btn('+ '+T('Új üzenet','New message'),()=>{mCompose=true;drawM().catch(mErr)},'go')));
+    body.append(el('div',{className:'mlist'},...all.map(([k,x])=>{const l=x.at(-1);return el('button',{type:'button',className:'mrow',onclick:()=>{mSel=k;mCompose=false;drawM().catch(mErr)},onkeydown:e=>{if(e.key==='Enter'||e.key===' ')e.preventDefault();if(e.key==='Enter'||e.key===' '){mSel=k;drawM().catch(mErr)}}},el('b',{textContent:owner()?x[0].client_email:'Kalla Dzsínó'}),el('small',{textContent:new Date(l.created_at).toLocaleString(lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}),el('span',{textContent:(x[0].subject?x[0].subject+': ':'')+(mTxt(l)||((l.files||[]).length?'📷 Kép':''))}))})));}
+  }else{
+   const log=el('div',{className:'mlog'});a.forEach(m=>{const c=mBub(m);if(c.childNodes.length)log.append(c)});
+   body.append(el('div',{className:'mhead_'},icon('M15 5l-7 7 7 7',T('Vissza','Back'),()=>{mSel=null;drawM().catch(mErr)}),el('b',{textContent:owner()?a[0].client_email:'Kalla Dzsínó'}),el('small',{textContent:a[0].subject})),log,mComposer(a));
+  }
+ }
+ mBox.replaceChildren(head,body,err);
+ const lg=mBox.querySelector('.mlog');if(lg)lg.scrollTop=lg.scrollHeight;
+}
+function mComposer(a){
+ const first=a[0];mAtt=[];mUp=false;
+ const r=el('textarea',{rows:1,maxLength:2000,placeholder:T('Írj üzenetet…','Type a message…'),ariaLabel:T('Üzenet','Message')});
+ const attBar=el('div',{className:'att_',hidden:true}),fin=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true}),ab=btn('📎',()=>fin.click());
+ ab.ariaLabel=ab.title=T('Kép csatolása','Attach image');
+ const drawA=()=>{attBar.hidden=!mAtt.length&&!mUp;r.required=!mAtt.length&&!mUp;
+  attBar.replaceChildren(...mAtt.map((x,i)=>el('span',{className:'chip_'},el('img',{src:x.url,alt:''}),btn('✕',()=>{mAtt.splice(i,1);drawA()},'x_'))));
+  if(mUp)attBar.append(el('span',{className:'chip_',textContent:T('Feltöltés…','Uploading…')}))};
+ fin.onchange=async()=>{const fs=[...fin.files];fin.value='';if(!fs.length)return;mUp=true;drawA();
+  try{for(const file of fs)mAtt.push(await upChat(file,first.thread))}catch(e){mErr(e)}mUp=false;drawA()};
+ const did=btn('➤',()=>null,'go');did.type='submit';did.ariaLabel=T('Küldés','Send');
+ const f=el('form',{className:'bar',onsubmit:async e=>{e.preventDefault();const text=r.value.trim(),files=mAtt.map(x=>({url:x.url}));if(!text&&!files.length)return;
+  try{await api.send({client_id:first.client_id,client_email:first.client_email,thread:first.thread,subject:first.subject,body:text,from_owner:owner(),files});await drawM();mBox.querySelector('.bar textarea')?.focus()}catch(x){mErr(x)}}},ab,fin,attBar,r,did);
+ drawA();
+ r.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();f.requestSubmit()}};
+ return f;
+}
+document.body.append(mBox,mFab);
 function notify(m){
  if(!('Notification' in window)||Notification.permission!=='granted'||!SB.owner)return;
  const b=m.body||'';if(m.from_owner||b[0]==='\u0001')return;

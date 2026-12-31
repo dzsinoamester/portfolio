@@ -60,6 +60,8 @@ create table if not exists public.messages (
   created_at timestamptz not null default now()
 );
 create index if not exists messages_client_idx on public.messages (client_id, thread);
+-- csatolmányok (kép URL-ek) az üzenetekhez
+alter table public.messages add column if not exists files jsonb not null default '[]'::jsonb;
 
 -- ===== ügyfélposta: kísérő adatok =====
 create table if not exists public.reads (
@@ -231,6 +233,19 @@ create policy "media owner update" on storage.objects for update to authenticate
 drop policy if exists "media owner delete" on storage.objects;
 create policy "media owner delete" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and public.is_owner());
+
+-- ===== tárhely a posta csatolmányainak (bejelentkezett ügyfél is tölthet fel) =====
+insert into storage.buckets (id, name, public) values ('chat', 'chat', true)
+on conflict (id) do update set public = true;
+drop policy if exists "chat public read" on storage.objects;
+create policy "chat public read" on storage.objects for select to anon, authenticated
+  using (bucket_id = 'chat');
+drop policy if exists "chat upload" on storage.objects;
+create policy "chat upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'chat');
+drop policy if exists "chat owner delete" on storage.objects;
+create policy "chat owner delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'chat' and public.is_owner());
 
 -- ===== valós idejű frissítés (ügyfélposta) =====
 do $$

@@ -200,7 +200,7 @@ body[data-page=home] #latest[hidden]{display:none}
 .side_{display:flex;gap:4px;padding:8px;border-radius:26px;overflow-x:auto}@media(min-width:861px){.side_{flex-direction:column;position:sticky;top:96px}}
 .side_ button{flex:1 0 auto;padding:11px 14px;border:0;border-radius:18px;background:none;font:inherit;font-weight:600;color:inherit;text-align:left;cursor:pointer}.side_ button[aria-pressed=true]{background:var(--blue);color:#fff}
 .pane_ h3{font-size:24px}.pane_ form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0;padding:0;background:none;box-shadow:none}
-.pane_ label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.pane_ label{display:grid;gap:6px;font-size:14px;font-weight:600}.pane_ label[hidden]{display:none}
 .pane_ input,.pane_ textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:#7878801f;font:inherit;color:inherit}
 .pane_ textarea{resize:vertical}[data-theme=dark] .pane_ input{color-scheme:dark}
 .pane_ label.check_{display:flex;align-items:center;gap:10px}.pane_ .check_ input{width:20px;height:20px;flex:none;order:-1}
@@ -725,10 +725,15 @@ function calendar(){
   h('div',{className:'main_'},h('div',{className:'ctop_'},add,seg),h('div',{className:'ctitle_'},h('h3',{},...(rest?[h('span',{textContent:y}),' ']:[]),h('b',{textContent:rest||y})),nav),view))]}
 function paintAdmin(){
  const box=$('.abox');if(!aw.open)aw.showModal();
- if(!isOwner()){const mail=h('input',{type:'email',required:true,placeholder:'te@pelda.hu',autocomplete:'email'}),msg=h('p',{className:'err_',role:'alert'});
-  const form=h('form',{onsubmit:e=>{e.preventDefault();const v=mail.value.trim().toLowerCase();if(v!=='dzsinokalla@gmail.com'){msg.textContent='Ezzel a címmel nem lehet belépni az adminba.';return}
-    if(SB.live){msg.textContent='Küldöm a belépési linket…';SB.client().then(c=>c.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+location.pathname}})).then(({error})=>msg.textContent=error?'Nem sikerült: '+error.message:'Elküldtem a linket, nézd meg a postafiókodat.',()=>msg.textContent='Nem érhető el a Supabase.')}
-    else if(store('posta-me',{id:v,email:v}))paintAdmin()}},h('label',{},h('span',{textContent:'E-mail cím'}),mail),h('button',{type:'submit',className:'pill fill',textContent:'Belépés'}),msg);
+ if(!isOwner()){const mail=h('input',{type:'email',required:true,placeholder:'te@pelda.hu',autocomplete:'email'}),msg=h('p',{className:'err_',role:'alert'}),sub=h('button',{type:'submit',className:'pill fill',textContent:'Belépési link küldése'});
+  const form=h('form',{onsubmit:async e=>{e.preventDefault();const v=mail.value.trim().toLowerCase();if(v!=='dzsinokalla@gmail.com'){msg.textContent='Ezzel a címmel nem lehet belépni az adminba.';return}
+    if(!SB.live){if(store('posta-me',{id:v,email:v}))paintAdmin();return}
+    sub.disabled=true;
+    try{const c=await SB.client();
+     msg.textContent='Küldöm a linket…';const{error}=await c.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+     msg.textContent='Elküldtem a belépési linket. Nézd meg a postafiókodat, és kattints a linkre.'}
+    catch(err){msg.textContent='Nem sikerült: '+(err.message||err)}
+    sub.disabled=false}},h('label',{},h('span',{textContent:'E-mail cím'}),mail),sub,msg);
   box.replaceChildren(h('div',{className:'glass tool pane_ gate_'},h('img',{src:$('.brand img').src,alt:''}),h('h3',{textContent:'Admin belépés'}),h('p',{textContent:'Ez a felület csak a tulajdonosnak szól.'}),form));return}
  const all=news().sort(byDate),pane=h('div',{className:'glass tool pane_'});
  const nav=h('nav',{className:'glass side_'},...[['home','Áttekintés'],['cal','Naptár'],['proj','Projektek'],['gal','Galéria'],['news','Hírek'],['faq','GYIK'],['banner','Banner'],['avail','Elérhetőség'],['price','Árak']].map(([k,n])=>pick(n,view===k,()=>{draft=null;go_(k)},'')),pick('Üzenetek',false,()=>$('.acts [aria-label="Ügyfélposta"]').click(),''));
@@ -934,6 +939,22 @@ new MutationObserver(paintTools).observe(R,{attributeFilter:['lang']});paintTool
 @media(prefers-reduced-motion:reduce){#nw{animation:none}}
 [data-theme=dark] #pm .ctl input{color-scheme:dark}
 #pm .review .check input{width:18px;height:18px;padding:0;flex:none}
+#pmToast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:99;display:flex;gap:14px;align-items:center;padding:12px 18px;border-radius:99px;background:rgb(var(--tint));color:var(--ink);box-shadow:0 10px 30px #0005;border:1px solid var(--line);font-size:14px}
+#pmToast button{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;padding:0}
+.acts>button{position:relative}
+#pmBadge{position:absolute;top:-3px;right:-5px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;line-height:1;border:2px solid rgb(var(--tint));pointer-events:none}
+#pmBadge[hidden]{display:none}
+#pm article form.bar{flex-wrap:wrap}
+#pm .bar .att_{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;padding:4px 6px 0}
+#pm .bar .att_[hidden]{display:none}
+#pm .bar .chip_{position:relative;display:block;border-radius:12px;overflow:hidden}
+#pm .bar .chip_ img{display:block;width:56px;height:56px;object-fit:cover}
+#pm .bar .chip_ span{display:block;padding:8px 10px;font-size:13px}
+#pm .bar .chip_ .x_{position:absolute;top:2px;right:2px;width:20px!important;height:20px!important;padding:0;font-size:11px;line-height:1;background:#000a;color:#fff}
+#pm .msg .files_{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+#pm .msg .files_ a{display:block}
+#pm .msg .files_ img{display:block;max-width:200px;max-height:200px;border-radius:12px;object-fit:cover}
+#pm .msg .txt{display:block;white-space:pre-wrap;margin:0}
 </style>
 <dialog id="posta" aria-label="Ügyfélposta"><div id="pm"></div></dialog>
 <script>
@@ -947,15 +968,23 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const btn=(text,onclick,cls='')=>el('button',{type:'button',textContent:text,onclick,className:cls});
 const owner=()=>me&&me.email===OWNER;
 const key=m=>m.client_id+m.thread;
+const badgeEl=el('u',{id:'pmBadge',hidden:true});
+function badge(){
+ const s=live?(d.open?msgs:SB.msgs):get('posta-demo',[]),em=me?.email||OWNER,own=live?SB.owner:owner(),seen=get('posta-seen-'+em,{});let n=0;
+ if(own)for(const m of s||[]){if(m.from_owner||(m.body||'')[0]==='\u0001')continue;const k=m.client_id+m.thread;if(m.created_at>(seen[k]||'')&&!(d.open&&sel===k))n++}
+ badgeEl.hidden=!n;badgeEl.textContent=n>99?'99+':n;
+}
 
 const api=live?{
  async init(){db=await SB.client();me=(await db.auth.getSession()).data.session?.user??null},
  async login(email){const{error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;return false},
  async logout(){await db.auth.signOut()},
  async load(){const{data,error}=await db.from('messages').select('*').order('created_at');if(error)throw error;return data},
- async send(m){const{error}=await db.from('messages').insert(m);if(error)throw error},
+ async send(m){const row={...m};if(!row.files?.length)delete row.files;const{error}=await db.from('messages').insert(row);if(error)throw error},
  async meta(){const o={};for(const t of ['reads','progress','owner_notes'])o[t]=(await db.from(t).select('*')).data||[];return o},
  async put(t,r){const{error}=await db.from(t).upsert(r);if(error)throw error},
+ async del(a){const f=a[0];for(const t of ['messages','reads','progress','owner_notes']){const{error}=await db.from(t).delete().eq('client_id',f.client_id).eq('thread',f.thread);if(error)throw error}},
+ async restore(rows,extra){if(rows.length){const{error}=await db.from('messages').insert(rows.map(m=>({client_id:m.client_id,client_email:m.client_email,thread:m.thread,subject:m.subject,body:m.body,from_owner:m.from_owner,...(m.files?.length?{files:m.files}:{}),created_at:m.created_at})));if(error)throw error}for(const t of ['reads','progress','owner_notes'])if(extra[t]?.length){const{error}=await db.from(t).upsert(extra[t]);if(error)throw error}},
  watch(cb){if(this.on)return;this.on=db.channel('posta').on('postgres_changes',{event:'*',schema:'public'},cb).subscribe()},
  typing(k,cb){const c=db.channel('typing:'+k).on('broadcast',{event:'t'},cb).subscribe();return{send:()=>c.send({type:'broadcast',event:'t'}),close:()=>db.removeChannel(c)}}
 }:{
@@ -966,6 +995,8 @@ const api=live?{
  async send(m){localStorage.setItem('posta-demo',JSON.stringify([...get('posta-demo',[]),{...m,created_at:new Date().toISOString()}]))},
  async meta(){const mine=t=>get('posta-x-'+t,[]).filter(x=>owner()||x.client_id===me.id);return{reads:mine('reads'),progress:mine('progress'),owner_notes:owner()?mine('owner_notes'):[]}},
  async put(t,r){const same=x=>x.client_id===r.client_id&&x.thread===r.thread&&x.by_owner===r.by_owner;put('posta-x-'+t,[...get('posta-x-'+t,[]).filter(x=>!same(x)),r])},
+ async del(a){const f=a[0],same=x=>x.client_id===f.client_id&&x.thread===f.thread;put('posta-demo',get('posta-demo',[]).filter(m=>!same(m)));for(const t of ['reads','progress','owner_notes'])put('posta-x-'+t,get('posta-x-'+t,[]).filter(x=>!same(x)))},
+ async restore(rows,extra){put('posta-demo',[...get('posta-demo',[]),...rows]);for(const t of ['reads','progress','owner_notes'])put('posta-x-'+t,[...get('posta-x-'+t,[]).filter(x=>!extra[t]?.some(y=>y.client_id===x.client_id&&y.thread===x.thread&&y.by_owner===x.by_owner)),...extra[t]??[]])},
  watch(cb){this.cb??=(addEventListener('storage',e=>{if(/^posta-(demo|x-)/.test(e.key))cb()}),cb)},
  typing(k,cb){const c=new BroadcastChannel('posta-typing');c.onmessage=e=>{if(e.data===k)cb()};return{send:()=>c.postMessage(k),close:()=>c.close()}}
 };
@@ -980,14 +1011,20 @@ const me_=m=>m.from_owner===owner(),when=m=>new Date(m.created_at).toLocaleStrin
 const note=()=>live?'':el('small',{className:'demo',textContent:T('Bemutató mód: az üzenetek csak ebben a böngészőben maradnak.','Demo mode: messages stay in this browser only.')});
 function login(){
  const i=el('input',{type:'email',required:true,placeholder:'te@pelda.hu',autocomplete:'email',id:'pm-mail'}),s=el('p',{role:'status'});
- const f=form([el('label',{htmlFor:'pm-mail',textContent:T('E-mail cím','Email address')}),i],live?T('Belépési link küldése','Send sign-in link'):T('Belépés','Sign in'),async()=>{
-  if(await api.login(i.value.trim().toLowerCase()))await list();else s.textContent=T('Elküldtem a linket, nézd meg a postafiókodat.','Link sent, check your inbox.')});
+ const sub=el('button',{className:'go',type:'submit',textContent:live?T('Belépési link küldése','Send sign-in link'):T('Belépés','Sign in')});
+ const f=el('form',{},el('label',{htmlFor:'pm-mail',textContent:T('E-mail cím','Email address')}),i,sub,s);
+ f.onsubmit=async e=>{e.preventDefault();sub.disabled=true;try{
+  const email=i.value.trim().toLowerCase();
+  if(await api.login(email)){await list();return}
+  s.textContent=T('Elküldtem a belépési linket. Nézd meg a postafiókodat, és kattints a linkre.','Sent a sign-in link. Check your inbox and click the link.');
+ }catch(x){fail(x)}sub.disabled=false};
  box.className='login';box.replaceChildren(el('div',{className:'b signin'},btn('✕',()=>d.close(),'x'),
   el('img',{src:document.querySelector('.brand img').src,alt:''}),el('h2',{textContent:T('Üdv a postában','Welcome to your inbox')}),
   el('p',{className:'lead_',textContent:live?T('Írd be az e-mail címed, és küldök egy belépési linket. Jelszó nem kell.','Enter your email and get a sign-in link. No password needed.'):T('Írd be az e-mail címed a belépéshez. Jelszó nem kell.','Enter your email to sign in. No password needed.')}),f,s,note()));
  box.querySelector('.x').ariaLabel=T('Bezárás','Close');
 }
-async function list(){msgs=await api.load();meta=await api.meta();sel=null;composing=false;api.watch(later);render()}
+async function list(){msgs=await api.load();meta=await api.meta();if(live&&SB.owner)SB.msgs=msgs;sel=null;composing=false;api.watch(later);render();
+ if(owner()&&'Notification' in window&&Notification.permission==='default')try{Notification.requestPermission()}catch(e){}}
 const icon=(d,label,onclick,cls='')=>{const b=btn('',onclick,cls);b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}"/></svg>`;b.ariaLabel=b.title=label;return b};
 const ago_=s=>{const m=Math.floor((Date.now()-new Date(s))/6e4);return m<1?T('most','now'):m<60?m+T(' perce','m ago'):m<1440?Math.floor(m/60)+T(' órája','h ago'):new Date(s).toLocaleDateString(lang,{month:'short',day:'numeric'})};
 const shown={};
@@ -1005,7 +1042,7 @@ function render(pane,title){
  const draw=()=>{const found=all.filter(cur[3]).filter(a=>!owner()||!stat||statusOf(a)===stat).filter(a=>a.some(m=>(m.subject+' '+preview(m.body)+' '+m.client_email).toLowerCase().includes(q.toLowerCase())));
   rows.replaceChildren(...found.map(a=>{const l=a.at(-1),k=key(l),n=unread(a);
    return el('button',{type:'button',className:'row'+(k===sel?' on':''),onclick:()=>{sel=k;render()}},face(a),
-    el('b',{textContent:who(a)+(flags.includes(k)?' ⚑':'')}),el('em',{textContent:ago_(l.created_at)}),el('span',{textContent:a[0].subject+': '+preview(l.body)}),n?el('u',{textContent:n}):'')}));
+    el('b',{textContent:who(a)+(flags.includes(k)?' ⚑':'')}),el('em',{textContent:ago_(l.created_at)}),el('span',{textContent:a[0].subject+': '+(preview(l.body)||((l.files||[]).length?'📷 Kép':''))}),n?el('u',{textContent:n}):'')}));
   if(!found.length)rows.append(el('p',{textContent:T('Itt még nincs üzenet.','No messages here yet.')}))};
  search.oninput=()=>{q=search.value;draw()};draw();
  const side=el('nav',{},...boxes.map(([id,name,p,f])=>{const n=all.filter(f).reduce((s,a)=>s+unread(a),0),b=icon(p,name,()=>{box_=id;sel=null;render()},id===box_?'on':'');if(n&&id==='in')b.append(el('u',{textContent:n}));return b}),
@@ -1015,7 +1052,7 @@ function render(pane,title){
  const a=sel&&t.get(sel),main=el('article'),back=icon('M15 5l-7 7 7 7',T('Vissza','Back'),()=>{sel=null;render()},'back');
  if(pane)main.append(el('div',{className:'head'},back,el('b',{textContent:title||T('Új üzenet','New message')})),pane);
  else if(a){const first=a[0],on=flags.includes(sel),old=shown[sel]??a.length;shown[sel]=a.length;
-  const r=el('textarea',{required:true,rows:1,maxLength:4000,placeholder:T('Írj üzenetet…','Type a message…'),ariaLabel:T('Üzenet','Message')});
+  const r=el('textarea',{rows:1,maxLength:4000,placeholder:T('Írj üzenetet…','Type a message…'),ariaLabel:T('Üzenet','Message')});
   let day='';const log=el('div',{className:'log'});
   const dayOf=m=>new Date(m.created_at).toLocaleDateString(lang,{month:'long',day:'numeric'});
   const joined=(x,y)=>x&&y&&x.from_owner===y.from_owner&&dayOf(x)===dayOf(y)&&new Date(y.created_at)-new Date(x.created_at)<3e5;
@@ -1024,8 +1061,18 @@ function render(pane,title){
    const c=card(a,m);c.className+=(joined(a[i-1],m)?' cont':'')+(last?' last':'')+(i>=old?' new':'');log.append(c);
    if(i===a.length-1&&me_(m)&&(row_('reads',a,!owner()).read_at||'')>=m.created_at)log.append(el('small',{className:'at mine',textContent:T('Látta ✓','Seen ✓')}));
    if(last)log.append(el('small',{className:'at'+side_,textContent:new Date(m.created_at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}))});
-  const f=form([r],'➤',async()=>{const k=sel,text=r.value.trim();if(!text)return;await api.send({client_id:first.client_id,client_email:first.client_email,thread:first.thread,subject:first.subject,body:text,from_owner:owner()});delete typed[k];msgs=await api.load();sel=k;render();box.querySelector('article textarea')?.focus()});
-  f.className='bar';r.value=typed[sel]||'';r.dataset.f='msg';const k_=sel;r.oninput=()=>{typed[k_]=r.value;if(Date.now()-tsent>1500){tsent=Date.now();tchan?.send()}};
+  let att=[],uploading=false;
+  const attBar=el('div',{className:'att_',hidden:true}),fileIn=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true}),attBtn=btn('📎',()=>fileIn.click());
+  attBtn.ariaLabel=attBtn.title=T('Kép csatolása','Attach image');
+  const drawAtt=()=>{attBar.hidden=!att.length&&!uploading;r.required=!att.length&&!uploading;
+   attBar.replaceChildren(...att.map((a,i)=>el('span',{className:'chip_'},el('img',{src:a.url,alt:''}),btn('✕',()=>{att.splice(i,1);drawAtt()},'x_'))));
+   if(uploading)attBar.append(el('span',{className:'chip_',textContent:T('Feltöltés…','Uploading…')}))};
+  fileIn.onchange=async()=>{const fs=[...fileIn.files];fileIn.value='';if(!fs.length)return;
+   uploading=true;drawAtt();
+   try{for(const file of fs)att.push(await upChat(file,first.thread))}catch(e){fail(e)}
+   uploading=false;drawAtt()};
+  const f=form([attBtn,fileIn,attBar,r],'➤',async()=>{if(uploading)return;const k=sel,text=r.value.trim(),files=att.map(a=>({url:a.url}));if(!text&&!files.length)return;await api.send({client_id:first.client_id,client_email:first.client_email,thread:first.thread,subject:first.subject,body:text,from_owner:owner(),files});delete typed[k];msgs=await api.load();if(live&&SB.owner)SB.msgs=msgs;sel=k;render();box.querySelector('article textarea')?.focus()});
+  f.className='bar';drawAtt();r.value=typed[sel]||'';r.dataset.f='msg';const k_=sel;r.oninput=()=>{typed[k_]=r.value;if(Date.now()-tsent>1500){tsent=Date.now();tchan?.send()}};
   tchan?.close();tchan=api.typing(sel,dots);
   let step=row_('progress',a).step;if(accepted(a)&&!(step>=1))step=1;const top=[];
   if(owner()||step!==undefined)top.push(project(a,step));
@@ -1034,12 +1081,13 @@ function render(pane,title){
   if(owner())quick.prepend(btn('+ '+T('Árajánlat','Quote'),()=>quoteForm(a),'go'),btn('+ '+T('Időpontok','Time slots'),()=>slotForm(a),'go'));
   else if(step===3&&!a.some(m=>!m.from_owner&&un(m.body)?.k==='review'))log.append(rvf[sel]??=reviewBox(a));
   if(!live){const p=btn('🖼',()=>photo(a));p.ariaLabel=T('Kép küldése','Send photo');f.prepend(p)}
-  main.className='chat';main.append(el('div',{className:'head'},back,face(a),el('div',{},el('b',{textContent:who(a)}),el('small',{textContent:first.subject})),icon('M5 21V4h13l-3 4 3 4H5',on?T('Jelölés törlése','Unflag'):T('Megjelölés','Flag'),()=>{put('posta-flags',on?flags.filter(k=>k!==sel):[...flags,sel]);render()},on?'on':''),owner()?noteButton(a):''),...top,log,quick,f);
+  main.className='chat';main.append(el('div',{className:'head'},back,face(a),el('div',{},el('b',{textContent:who(a)}),el('small',{textContent:first.subject})),icon('M5 21V4h13l-3 4 3 4H5',on?T('Jelölés törlése','Unflag'):T('Megjelölés','Flag'),()=>{put('posta-flags',on?flags.filter(k=>k!==sel):[...flags,sel]);render()},on?'on':''),owner()?icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',T('Beszélgetés törlése','Delete conversation'),()=>delChat(a)):'',owner()?noteButton(a):''),...top,log,quick,f);
   requestAnimationFrame(()=>log.scrollTop=log.scrollHeight)}
  else main.append(el('div',{className:'empty'},el('h3',{textContent:T('Szia!','Hello!')}),el('p',{textContent:owner()?T('Válassz egy beszélgetést a listából.','Pick a conversation from the list.'):T('Válassz egy beszélgetést, vagy írj nekem.','Pick a conversation, or write to me.')}),owner()?'':btn(T('Üzenet írása','Write a message'),compose,'go')));
  box.className='mail'+(a||pane?' open':'');box.replaceChildren(side,mid,main);
   if(nw){if(pane||!a||!owner())closeNotes();else if(nw.key!==sel)openNotes(a);else nw.sync()}
   box.classList.toggle('noting',!!nw&&!nw.el.classList.contains('float'));
+ badge();
 }
 let meta={reads:[],progress:[],owner_notes:[]},stat='',composing=false,typed={},tchan,tsent=0,thide;
 const STAT=()=>[['new',T('Új','New')],['work',T('Folyamatban','In progress')],['done',T('Lezárt','Closed')]];
@@ -1048,7 +1096,7 @@ const row_=(tb,a,by)=>meta[tb].find(x=>x.client_id+x.thread===key(a[0])&&(by===u
 const statusOf=a=>row_('owner_notes',a).status||'new';
 async function save(tb,a,data){await api.put(tb,{client_id:a[0].client_id,thread:a[0].thread,...data});meta=await api.meta()}
 const dots=()=>{const log=box.querySelector('.log');if(!log)return;if(!log.querySelector('.dots'))log.append(el('div',{className:'msg dots',role:'status',ariaLabel:T('Éppen ír…','Typing…'),innerHTML:'<i></i><i></i><i></i>'}));log.scrollTop=log.scrollHeight;clearTimeout(thide);thide=setTimeout(()=>box.querySelector('.dots')?.remove(),3000)};
-async function refresh(){if(!me||composing||!d.open||!box.classList.contains('mail'))return;msgs=await api.load();meta=await api.meta();
+async function refresh(){if(!me||composing||!d.open||!box.classList.contains('mail'))return;msgs=await api.load();meta=await api.meta();if(live&&SB.owner)SB.msgs=msgs;
  const f=document.activeElement,cls=f?.dataset?.f;render();if(cls)box.querySelector(`[data-f="${cls}"]`)?.focus()}
 let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(()=>refresh().catch(fail),250)};
 function compose(){
@@ -1063,6 +1111,12 @@ function compose(){
   await api.send({client_id:me.id,client_email:me.email,thread,subject:types[type][0]+': '+s.value.trim(),body,from_owner:false});composing=false;msgs=await api.load();sel=me.id+thread;render()}));
 }
 function fail(e){console.error(e);let s=box.querySelector('.err');if(!s)box.querySelector('article,.signin')?.prepend(s=el('p',{className:'err',role:'alert'}));if(s)s.textContent=T('Nem sikerült. Próbáld újra, vagy írj ide: ','Something went wrong. Try again, or write to: ')+OWNER}
+let toastT;
+function toast(msg,act,fn){document.getElementById('pmToast')?.remove();clearTimeout(toastT);const t_=el('div',{id:'pmToast',role:'status'},el('span',{textContent:msg}),act?btn(act,()=>{t_.remove();clearTimeout(toastT);fn()}):'');d.append(t_);toastT=setTimeout(()=>t_.remove(),8000)}
+async function delChat(a){const f=a[0],same=x=>x.client_id===f.client_id&&x.thread===f.thread,rows=msgs.filter(same),extra={reads:meta.reads.filter(same),progress:meta.progress.filter(same),owner_notes:meta.owner_notes.filter(same)};
+ try{await api.del(a)}catch(e){fail(e);return}
+ closeNotes();msgs=await api.load();meta=await api.meta();sel=null;composing=false;render();
+ toast(T('Beszélgetés törölve','Conversation deleted'),T('Visszavonás','Undo'),async()=>{try{await api.restore(rows,extra)}catch(e){fail(e);return}msgs=await api.load();meta=await api.meta();render()})}
 const M='\u0001',pack=o=>M+JSON.stringify(o),un=s=>{if(s[0]!==M)return null;try{return JSON.parse(s.slice(1))}catch(e){return null}};
 const preview=b=>{const o=un(b);return o?({quote:T('Árajánlat','Quote'),slots:T('Időpontok','Time slots'),ans:o.text,step:T('Új szakasz: ','New stage: ')+STEP()[o.i],review:T('Értékelés','Review'),img:T('Kép','Photo')}[o.k]||''):b};
 const ft=n=>Number(n).toLocaleString(lang)+' Ft',dt=s=>new Date(s).toLocaleString(lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1070,7 +1124,9 @@ async function sendIn(a,body){const f=a[0],k=key(f);await api.send({client_id:f.
 const answer=(a,m)=>a.map(x=>!x.from_owner&&un(x.body)).find(o=>o&&o.k==='ans'&&o.ref===m.created_at);
 const accepted=a=>a.some(m=>{const o=m.from_owner&&un(m.body);return o&&o.k==='quote'&&answer(a,m)});
 function card(a,m){
- const o=un(m.body),c=el('div',{className:'msg'+(me_(m)?' mine':'')+(o?' card_':'')});if(!o){c.textContent=m.body;return c}
+ const o=un(m.body),c=el('div',{className:'msg'+(me_(m)?' mine':'')+(o?' card_':'')});if(!o){const fs=(m.files||[]).filter(f=>f&&f.url);
+  if(fs.length)c.append(el('div',{className:'files_'},...fs.map(f=>el('a',{href:f.url,target:'_blank',rel:'noopener'},el('img',{src:f.url,alt:T('Csatolt kép','Attached image'),loading:'lazy'})))));
+  if(m.body)c.append(el('span',{className:'txt',textContent:m.body}));return c}
  if(o.k==='step'&&m.from_owner){c.className='msg phase';c.textContent=T('Új szakasz: ','New stage: ')+(STEP()[o.i]||'');return c}
  const can=!owner()&&!answer(a,m),reply=(v,text)=>sendIn(a,pack({k:'ans',ref:m.created_at,v,text})).catch(fail);
  if(o.k==='img'&&String(o.src).startsWith('data:image/'))c.append(el('img',{src:o.src,alt:T('Küldött kép','Sent photo')}));
@@ -1096,6 +1152,12 @@ function reviewBox(a){
  const stars=el('select',{ariaLabel:T('Csillagok','Stars')},...[5,4,3,2,1].map(n=>el('option',{value:n,textContent:'★'.repeat(n)}))),name=el('input',{maxLength:40,placeholder:T('Neved (nem kötelező)','Your name (optional)')}),text=el('textarea',{required:true,rows:2,maxLength:400,placeholder:T('Milyen volt a közös munka?','How was working together?')}),ok=el('input',{type:'checkbox'});
  const f=form([el('b',{textContent:T('Kész a projekt. Értékeled?','Project done. Leave a review?')}),stars,name,text,el('label',{className:'check'},ok,T('Megjelenhet a portfólión','May appear on the portfolio'))],T('Értékelés küldése','Send review'),()=>sendIn(a,pack({k:'review',stars:+stars.value,name:name.value.trim(),text:text.value.trim(),ok:ok.checked})));
  f.className='review';return f}
+async function upChat(file,thread){
+ const bm=await createImageBitmap(file),k=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=el('canvas',{width:Math.round(bm.width*k),height:Math.round(bm.height*k)});cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+ if(!live)return{url:cv.toDataURL('image/jpeg',.7)};
+ const blob=await new Promise(res=>cv.toBlob(res,'image/jpeg',.8)),db2=await SB.client(),p='chat/'+thread+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg',r=await db2.storage.from('chat').upload(p,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+ if(r.error)throw r.error;return{url:db2.storage.from('chat').getPublicUrl(r.data.path).data.publicUrl}
+}
 function photo(a){const i=el('input',{type:'file',accept:'image/*'});i.onchange=async()=>{try{
   const bm=await createImageBitmap(i.files[0]),k=Math.min(1,800/Math.max(bm.width,bm.height)),c=el('canvas',{width:bm.width*k,height:bm.height*k});c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   await sendIn(a,pack({k:'img',src:c.toDataURL('image/jpeg',.7)}))}catch(e){fail(e)}};i.click()}
@@ -1168,10 +1230,21 @@ function openNotes(a){
   d.append(w);draw();if(nwPos&&innerWidth>800)place(...nwPos);
   if(box.classList.contains('mail'))render();
   input.focus()}
-d.addEventListener('close',()=>closeNotes());
+d.addEventListener('close',()=>{closeNotes();document.getElementById('pmToast')?.remove()});
 async function show(){d.showModal();box.className='';box.replaceChildren();try{await init();me?await list():login()}catch(e){fail(e)}}
 
-const top=btn('✉',show);top.setAttribute('aria-label','Ügyfélposta');document.querySelector('.acts').prepend(top);
+function notify(m){
+ if(!('Notification' in window)||Notification.permission!=='granted'||!SB.owner)return;
+ const b=m.body||'';if(m.from_owner||b[0]==='\u0001')return;
+ if(d.open&&!document.hidden&&sel===m.client_id+m.thread)return;
+ try{const n=new Notification('Új üzenet – '+(m.client_email||'ügyfél'),{body:(m.subject?m.subject+': ':'')+(b||'📷 Kép'),icon:document.querySelector('.brand img')?.src,tag:m.thread||String(m.id)});n.onclick=()=>{window.focus();if(!d.open)show();n.close()}}catch(e){}
+}
+if(live)SB.client().then(c=>{db=c;
+ c.auth.getSession().then(({data})=>{if(!me)me=data.session?.user??null;badge()}).catch(()=>{});
+ c.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&d.open)api.init().then(()=>list()).catch(fail)});
+ c.channel('pm-badge').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{const m=p.new;if(!m)return;if(SB.owner&&!SB.msgs.some(x=>x.id===m.id))SB.msgs=[...SB.msgs,m];badge();notify(m)}).subscribe()}).catch(()=>{});
+const top=btn('✉',show);top.setAttribute('aria-label','Ügyfélposta');top.append(badgeEl);document.querySelector('.acts').prepend(top);
+badge();
 const c=btn('',show,'pill');c.dataset.en='Client inbox';c.dataset.hu='Ügyfélposta';c.textContent=T(c.dataset.hu,c.dataset.en);document.querySelector('.cw').append(c);
 reviews();
 if(live&&location.hash.includes('access_token'))show();

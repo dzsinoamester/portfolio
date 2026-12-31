@@ -1282,6 +1282,7 @@ async function show(){d.showModal();box.className='';box.replaceChildren();try{a
 /* Kis chat ablak (jobb alsó sarok) */
 let mOpen=false,mSel=null,mCompose=false,mAtt=[],mUp=false,mNote=null,mM=[];
 const mBox=el('div',{id:'mc',hidden:true,role:'dialog',ariaLabel:T('Chat','Chat')}),mFab=btn('💬',()=>{mOpen?closeM():openM().catch(mErr)},'mcFab');
+mFab.id='mcFab';mFab.ariaLabel=T('Chat','Chat');mFab.title=T('Chat','Chat');
 function mErr(e){console.error(e);if(mNote)mNote.textContent=T('Nem sikerült. Próbáld újra.','Something went wrong. Try again.')}
 function closeM(){mOpen=false;mBox.hidden=true;mFab.textContent='💬';mFab.ariaLabel=T('Chat','Chat')}
 let mmt;const mLater=()=>{clearTimeout(mmt);mmt=setTimeout(()=>{if(!mOpen)return;const f=document.activeElement;if(f&&mBox.contains(f)&&f.matches('textarea,input'))return;drawM().catch(mErr)},300)};
